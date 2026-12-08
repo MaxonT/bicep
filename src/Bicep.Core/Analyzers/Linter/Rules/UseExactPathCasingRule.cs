@@ -46,10 +46,10 @@ public sealed class UseExactPathCasingRule : LinterRuleBase
             yield break;
         }
 
-        foreach (var pathSyntax in GetPathSyntaxes(model))
+        foreach (var (pathSyntax, isDirectory) in GetPathSyntaxes(model))
         {
             if (pathSyntax.TryGetLiteralValue() is not { } path ||
-                TryGetPathWithActualCasing(fileHandle, path) is not { } correctedPath)
+                TryGetPathWithActualCasing(fileHandle, path, isDirectory) is not { } correctedPath)
             {
                 continue;
             }
@@ -64,13 +64,13 @@ public sealed class UseExactPathCasingRule : LinterRuleBase
         }
     }
 
-    private static IEnumerable<StringSyntax> GetPathSyntaxes(SemanticModel model)
+    private static IEnumerable<(StringSyntax Path, bool IsDirectory)> GetPathSyntaxes(SemanticModel model)
     {
         foreach (var reference in model.SourceFile.ProgramSyntax.Declarations.OfType<IArtifactReferenceSyntax>())
         {
             if (reference.TryGetPath() is { } pathSyntax)
             {
-                yield return pathSyntax;
+                yield return (pathSyntax, false);
             }
         }
 
@@ -80,7 +80,7 @@ public sealed class UseExactPathCasingRule : LinterRuleBase
             {
                 if (functionCall.Arguments.FirstOrDefault()?.Expression is StringSyntax pathSyntax)
                 {
-                    yield return pathSyntax;
+                    yield return (pathSyntax, functionName == "loadDirectoryFileInfo");
                 }
             }
         }
@@ -98,7 +98,7 @@ public sealed class UseExactPathCasingRule : LinterRuleBase
     /// 'Modules/../data.txt' never touches the disk and isn't checked. The returned path keeps the shape of the original
     /// text: only the mismatched segments are replaced, and '.', '..' and canceled segments are left as written.
     /// </remarks>
-    private static string? TryGetPathWithActualCasing(IFileHandle referencingFile, string path)
+    private static string? TryGetPathWithActualCasing(IFileHandle referencingFile, string path, bool isDirectory)
     {
         if (path.Length == 0 ||
             path.Contains(':') ||
@@ -133,7 +133,7 @@ public sealed class UseExactPathCasingRule : LinterRuleBase
             }
 
             var isLastSegment = i == resolvedSegments.Count - 1;
-            if (TryFindEntry(directory, segment, includeFiles: isLastSegment) is not { } entry)
+            if (TryFindEntry(directory, segment, findFile: isLastSegment && !isDirectory) is not { } entry)
             {
                 // Not found (or not readable). A missing file is reported elsewhere.
                 return null;
@@ -187,16 +187,12 @@ public sealed class UseExactPathCasingRule : LinterRuleBase
         return resolved;
     }
 
-    private static IIOHandle? TryFindEntry(IDirectoryHandle directory, string name, bool includeFiles)
+    private static IIOHandle? TryFindEntry(IDirectoryHandle directory, string name, bool findFile)
     {
         List<IIOHandle> entries;
         try
         {
-            entries = [.. directory.EnumerateDirectories()];
-            if (includeFiles)
-            {
-                entries.AddRange(directory.EnumerateFiles());
-            }
+            entries = findFile ? [.. directory.EnumerateFiles()] : [.. directory.EnumerateDirectories()];
         }
         catch (Exception)
         {

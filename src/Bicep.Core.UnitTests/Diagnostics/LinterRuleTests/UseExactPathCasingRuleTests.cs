@@ -252,6 +252,22 @@ public class UseExactPathCasingRuleTests : LinterRuleTestsBase
             """,
             [("modules", TestFileData.Directory), ("modules/storage.bicep", "")]);
 
+    [TestMethod]
+    public void File_reference_to_directory_should_not_suggest_a_casing_fix()
+        => AssertRuleMessages(
+            CompileWithFiles("output text string = loadTextContent('DATA.txt')", ("data.txt", TestFileData.Directory)));
+
+    [TestMethod]
+    public void Directory_reference_to_file_should_not_suggest_a_casing_fix()
+        => AssertRuleMessages(
+            CompileWithFiles("var files = loadDirectoryFileInfo('DATA')", ("data", "contents")));
+
+    [TestMethod]
+    public void Directory_reference_with_different_casing_should_produce_diagnostic()
+        => AssertRuleMessages(
+            CompileWithFiles("var files = loadDirectoryFileInfo('DATA')", ("data", TestFileData.Directory)),
+            Message("DATA", "data"));
+
     private static void AssertRuleMessages(TestCompilationResult result, params string[] expectedMessages)
         => result.Diagnostics.Where(d => d.Code == UseExactPathCasingRule.Code).Select(d => d.Message).Should().BeEquivalentTo(expectedMessages);
 
