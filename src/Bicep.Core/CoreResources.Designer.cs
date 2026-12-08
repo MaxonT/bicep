@@ -1186,6 +1186,33 @@ namespace Bicep.Core {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Change path to &quot;{0}&quot;.
+        /// </summary>
+        internal static string UseExactPathCasingRule_CodeFix {
+            get {
+                return ResourceManager.GetString("UseExactPathCasingRule_CodeFix", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to File paths should match the casing of the files and folders on disk, so that they also resolve on case-sensitive file systems..
+        /// </summary>
+        internal static string UseExactPathCasingRule_Description {
+            get {
+                return ResourceManager.GetString("UseExactPathCasingRule_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The path &quot;{0}&quot; differs in casing from the path on disk &quot;{1}&quot;. It will not resolve on a case-sensitive file system, such as on Linux..
+        /// </summary>
+        internal static string UseExactPathCasingRule_MessageFormat {
+            get {
+                return ResourceManager.GetString("UseExactPathCasingRule_MessageFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Use parent property.
         /// </summary>
         internal static string UseParentPropertyRule_CodeFix {
