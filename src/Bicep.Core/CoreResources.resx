@@ -382,6 +382,15 @@
   <data name="UseResourceSymbolReferenceRule_MessageFormat" xml:space="preserve">
     <value>Use a resource reference instead of invoking function "{0}". This simplifies the syntax and allows Bicep to better understand your deployment dependency graph.</value>
   </data>
+  <data name="UseExactPathCasingRule_Description" xml:space="preserve">
+    <value>File paths should match the casing of the files and folders on disk, so that they also resolve on case-sensitive file systems.</value>
+  </data>
+  <data name="UseExactPathCasingRule_MessageFormat" xml:space="preserve">
+    <value>The path "{0}" differs in casing from the path on disk "{1}". It will not resolve on a case-sensitive file system, such as on Linux.</value>
+  </data>
+  <data name="UseExactPathCasingRule_CodeFix" xml:space="preserve">
+    <value>Change path to "{0}"</value>
+  </data>
   <data name="UseParentPropertyRule_Description" xml:space="preserve">
     <value>Use the parent property instead of formatting child resource names with '/' characters.</value>
   </data>

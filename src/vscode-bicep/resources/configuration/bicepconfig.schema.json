@@ -911,6 +911,16 @@
                     }
                   ]
                 },
+                "use-exact-path-casing": {
+                  "allOf": [
+                    {
+                      "description": "File paths should match the casing of the files and folders on disk, so that they also resolve on case-sensitive file systems. Defaults to 'Warning'. See https://aka.ms/bicep/linter-diagnostics#use-exact-path-casing"
+                    },
+                    {
+                      "$ref": "#/definitions/rule-def-level-warning"
+                    }
+                  ]
+                },
                 "use-parent-property": {
                   "allOf": [
                     {
