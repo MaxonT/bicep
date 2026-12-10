@@ -1,0 +1,16 @@
+name: Bicep feedback test
+on:
+  push:
+    branches: ['tmp/ci-bicep20607-*']
+jobs:
+  targeted-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          submodules: true
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+      - name: Run object deserialization tests
+        run: dotnet test --configuration release -- --filter 'FullyQualifiedName~Bicep.Core.UnitTests.Semantics.ObjectDeserializationTests' --report-trx --results-directory "$GITHUB_WORKSPACE/TestResults"
