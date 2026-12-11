@@ -1,0 +1,15 @@
+name: Bicep rule rename test
+on:
+  push:
+    branches: ["tmp/ci-*"]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          submodules: true
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+      - run: dotnet test src/Bicep.Core.UnitTests/Bicep.Core.UnitTests.csproj --configuration release -- --filter "FullyQualifiedName~NoBuildOutputAsCompileTimeInputRuleTests" --report-trx
